@@ -1,0 +1,16 @@
+# No libraries. The app deliberately has zero dependencies: MQTT publish-only is
+# implemented in Mqtt.kt, JSON comes from org.json in the Android framework, and
+# the user interface is plain android.app.Activity.
+#
+# There is no Kotlin plugin either: AGP 9 has built-in Kotlin support, and
+# applying org.jetbrains.kotlin.android alongside it is now an error.
+[versions]
+agp = "9.5.3"
+# Test-only, so it never reaches the APK.
+junit = "4.13.2"
+
+[libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

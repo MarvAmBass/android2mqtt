@@ -1,0 +1,29 @@
+Sendet Telemetriedaten eines Android-Geraets an einen MQTT-Broker, mit
+Home-Assistant-Erkennung, sodass die Entitaeten von selbst erscheinen, und
+stellt dieselben Werte wahlweise ueber HTTP im Prometheus-Textformat zum Abruf
+bereit.
+
+Senden, Abrufen oder beides: Jedes wird einzeln eingeschaltet und eingerichtet.
+
+Gebaut fuer eine Aufgabe: den Akkustand eines dauerhaft ladenden Telefons zu
+kennen, damit etwas anderes dessen Steckdose schalten kann.
+
+* Keinerlei Abhaengigkeiten. Das APK ist rund 90 KB gross.
+* Nur lesend, in beide Richtungen. Der MQTT-Client abonniert nie, und der
+  HTTP-Endpunkt beantwortet ausschliesslich GET und HEAD - weder der Broker noch
+  ein Abrufer kann das Telefon zu einer Handlung bewegen.
+* Kein Konto, keine Statistik, kein Server ausser den angegebenen.
+* Akkustand, Ladezustand, Ladequelle, Temperatur, Spannung, Zustand,
+  Bildschirmstatus, Betriebszeit, freier Speicher, Arbeitsspeicher, Netzwerktyp.
+  WLAN-Name und Signalstaerke sind freiwillig und die einzigen Werte, die eine
+  Berechtigung brauchen.
+* Jeder Wert hat ein Kaestchen, dazu Helfer fuer alle an und alle aus. Wird
+  einer abgewaehlt, verschwindet auch seine Entitaet in Home Assistant.
+* Optional Benutzername und Passwort fuer beide Wege.
+* Eine Uebersicht zeigt, was laeuft, wo es erreichbar ist und was noch eine
+  Berechtigung braucht - darunter die Ausnahme vom Energiesparmodus, ohne die
+  Android die Erfassung anhaelt und die Werte stillschweigend stehenbleiben.
+
+Keine der beiden Verbindungen ist verschluesselt: MQTT laeuft ueber einfaches
+TCP, und die HTTP-Basisanmeldung kodiert die Zugangsdaten nur. Nur in einem
+Netz verwenden, dem du vertraust.

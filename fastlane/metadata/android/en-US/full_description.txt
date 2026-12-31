@@ -1,0 +1,26 @@
+Publishes Android device telemetry to an MQTT broker, with Home Assistant MQTT
+discovery so the entities appear by themselves, and/or serves the same values
+over HTTP in the Prometheus text format for pull-based scraping.
+
+Push, pull, or both: each is switched on and configured on its own.
+
+Built for one job: knowing the battery state of a phone that lives on a charger,
+so something else can switch that charger off and on.
+
+* No dependencies at all. The APK is around 90 KB.
+* Read only, in both directions. The MQTT client never subscribes and the HTTP
+  endpoint answers GET and HEAD only, so nothing arriving from the broker or
+  from a scraper can make the phone act.
+* No account, no analytics, no server but the ones you name.
+* Battery level, charging state, charger type, temperature, voltage, health,
+  screen state, uptime, free storage and memory, network type. WiFi name and
+  signal strength are optional and are the only values needing a permission.
+* Every value has a checkbox, with all-on and all-off helpers. Deselecting one
+  removes its Home Assistant entity instead of leaving it behind with no data.
+* Optional username and password for both transports.
+* A dashboard showing what is running, where it can be reached, and anything
+  still needing permission - including the battery optimisation exemption,
+  without which Android suspends the collector and the values silently stop.
+
+Neither connection is encrypted: MQTT runs over plain TCP and HTTP basic
+authentication only encodes the credentials. Use this on a network you trust.

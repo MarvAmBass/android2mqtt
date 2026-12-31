@@ -1,0 +1,5 @@
+<resources>
+    <!-- Platform theme: pulling in Material would cost more than the rest of
+         the app put together. -->
+    <style name="Theme.Android2Mqtt" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar" />
+</resources>

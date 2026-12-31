@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name" translatable="false">android2mqtt</string>
+
+    <!-- Tabs -->
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_values">Values</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Sections -->
+    <string name="section_identity">Device</string>
+    <string name="section_push">Push — MQTT</string>
+    <string name="section_pull">Pull — HTTP</string>
+    <string name="section_checks">Needs attention</string>
+
+    <!-- Settings fields -->
+    <string name="enable_mqtt">Publish to an MQTT broker</string>
+    <string name="enable_http">Serve values over HTTP</string>
+    <string name="broker_host">Host or IP address</string>
+    <string name="broker_port">Port (default 1883)</string>
+    <string name="device_name">Device name</string>
+    <string name="device_name_hint">Used for the topic, the metric labels and the Home Assistant device.</string>
+    <string name="base_topic">Base topic</string>
+    <string name="interval">Publish interval in seconds</string>
+    <string name="http_port">Port (1024–65535, default 9100)</string>
+    <string name="use_auth">Require username and password</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="plaintext_hint">Both connections are unencrypted. MQTT runs over plain TCP, and HTTP basic authentication only encodes the credentials rather than encrypting them. Use this on a network you trust.</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved.</string>
+    <string name="need_name">A device name is required.</string>
+    <string name="need_host">MQTT is switched on but has no host.</string>
+    <string name="need_port">The HTTP port must be between 1024 and 65535.</string>
+    <string name="need_something">Switch on MQTT, HTTP, or both.</string>
+    <string name="need_user">Authentication is on but has no user name.</string>
+
+    <!-- Dashboard -->
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="service_running">The collector is running.</string>
+    <string name="service_stopped">The collector is stopped.</string>
+    <string name="not_configured">Nothing configured yet — see Settings.</string>
+    <string name="mqtt_off">Switched off.</string>
+    <string name="mqtt_incomplete">Switched on, but no host set.</string>
+    <string name="http_off">Switched off.</string>
+    <string name="http_no_address">Port %1$d — no network address yet</string>
+    <string name="every_seconds">every %1$d s</string>
+    <string name="autostart">Start again after a reboot</string>
+    <string name="autostart_hint">Only applies if the collector was running when the device shut down.</string>
+    <string name="grant">Grant</string>
+
+    <!-- Checks -->
+    <string name="doze_ok">Exempt from battery optimisation.</string>
+    <string name="doze_warning">Battery optimisation may suspend the collector — values then stop updating.</string>
+    <string name="doze_fix">Exempt</string>
+    <string name="doze_pick_manually">Please set android2mqtt to \"not optimised\" in the list.</string>
+    <string name="doze_unavailable">This system offers no battery optimisation exemption. Look under the battery settings.</string>
+    <string name="notify_ok">Notifications allowed.</string>
+    <string name="notify_missing">Notifications are blocked — the collector may not run in the foreground without them.</string>
+    <string name="location_ok">Location granted — WiFi name and signal are available.</string>
+    <string name="location_missing">Location denied — WiFi name and signal stay empty.</string>
+    <string name="no_location">Without the location permission the WiFi name and signal stay off.</string>
+
+    <!-- Values -->
+    <string name="all_on">All on</string>
+    <string name="all_off">All off</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d of %2$d value</item>
+        <item quantity="other">%1$d of %2$d values</item>
+    </plurals>
+    <string name="location_tag">location</string>
+
+    <!-- Notification -->
+    <string name="notif_channel">Telemetry</string>
+    <string name="notif_connecting">Starting …</string>
+    <string name="notif_state">Battery %1$s %%  ·  %2$s</string>
+    <string name="notif_failed">No connection: %1$s</string>
+    <string name="notif_serving">Serving on port %1$d</string>
+</resources>

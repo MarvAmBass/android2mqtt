@@ -1,0 +1,77 @@
+<resources>
+    <!-- Reiter -->
+    <string name="tab_dashboard">Übersicht</string>
+    <string name="tab_values">Werte</string>
+    <string name="tab_settings">Einstellungen</string>
+
+    <!-- Abschnitte -->
+    <string name="section_identity">Gerät</string>
+    <string name="section_push">Senden — MQTT</string>
+    <string name="section_pull">Abrufen — HTTP</string>
+    <string name="section_checks">Braucht Aufmerksamkeit</string>
+
+    <!-- Einstellungen -->
+    <string name="enable_mqtt">An einen MQTT-Broker senden</string>
+    <string name="enable_http">Werte über HTTP bereitstellen</string>
+    <string name="broker_host">Host oder IP-Adresse</string>
+    <string name="broker_port">Port (Vorgabe 1883)</string>
+    <string name="device_name">Gerätename</string>
+    <string name="device_name_hint">Wird für das Topic, die Kennzeichen der Messwerte und das Gerät in Home Assistant verwendet.</string>
+    <string name="base_topic">Basis-Topic</string>
+    <string name="interval">Sendeintervall in Sekunden</string>
+    <string name="http_port">Port (1024–65535, Vorgabe 9100)</string>
+    <string name="use_auth">Benutzername und Passwort verlangen</string>
+    <string name="username">Benutzername</string>
+    <string name="password">Passwort</string>
+    <string name="plaintext_hint">Beide Verbindungen sind unverschlüsselt. MQTT läuft über einfaches TCP, und die HTTP-Basisanmeldung kodiert die Zugangsdaten nur, statt sie zu verschlüsseln. Nur in einem Netz verwenden, dem du vertraust.</string>
+    <string name="save">Speichern</string>
+    <string name="saved">Gespeichert.</string>
+    <string name="need_name">Ein Gerätename wird gebraucht.</string>
+    <string name="need_host">MQTT ist eingeschaltet, aber ohne Host.</string>
+    <string name="need_port">Der HTTP-Port muss zwischen 1024 und 65535 liegen.</string>
+    <string name="need_user">Anmeldung ist an, aber ohne Benutzernamen.</string>
+    <string name="need_something">Schalte MQTT, HTTP oder beides ein.</string>
+
+    <!-- Übersicht -->
+    <string name="start">Starten</string>
+    <string name="stop">Beenden</string>
+    <string name="service_running">Die Erfassung läuft.</string>
+    <string name="service_stopped">Die Erfassung ist gestoppt.</string>
+    <string name="not_configured">Noch nichts eingerichtet — siehe Einstellungen.</string>
+    <string name="mqtt_off">Ausgeschaltet.</string>
+    <string name="mqtt_incomplete">Eingeschaltet, aber ohne Host.</string>
+    <string name="http_off">Ausgeschaltet.</string>
+    <string name="http_no_address">Port %1$d — noch keine Netzwerkadresse</string>
+    <string name="every_seconds">alle %1$d s</string>
+    <string name="autostart">Nach einem Neustart wieder starten</string>
+    <string name="autostart_hint">Gilt nur, wenn die Erfassung beim Herunterfahren lief.</string>
+    <string name="grant">Erlauben</string>
+
+    <!-- Prüfungen -->
+    <string name="doze_ok">Vom Energiesparmodus ausgenommen.</string>
+    <string name="doze_warning">Der Energiesparmodus kann die Erfassung anhalten — dann bleiben die Werte stehen.</string>
+    <string name="doze_fix">Ausnehmen</string>
+    <string name="doze_pick_manually">Bitte android2mqtt in der Liste auf „nicht optimiert“ stellen.</string>
+    <string name="doze_unavailable">Dieses System bietet keine Ausnahme vom Energiesparmodus an. Bitte in den Akku-Einstellungen suchen.</string>
+    <string name="notify_ok">Benachrichtigungen erlaubt.</string>
+    <string name="notify_missing">Benachrichtigungen sind blockiert — ohne sie darf die Erfassung nicht im Vordergrund laufen.</string>
+    <string name="location_ok">Standort erlaubt — WLAN-Name und Signalstärke sind verfügbar.</string>
+    <string name="location_missing">Standort abgelehnt — WLAN-Name und Signalstärke bleiben leer.</string>
+    <string name="no_location">Ohne Standortberechtigung bleiben WLAN-Name und Signalstärke aus.</string>
+
+    <!-- Werte -->
+    <string name="all_on">Alle an</string>
+    <string name="all_off">Alle aus</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$d von %2$d Werten</item>
+        <item quantity="other">%1$d von %2$d Werten</item>
+    </plurals>
+    <string name="location_tag">Standort</string>
+
+    <!-- Benachrichtigung -->
+    <string name="notif_channel">Telemetrie</string>
+    <string name="notif_connecting">Startet …</string>
+    <string name="notif_state">Akku %1$s %%  ·  %2$s</string>
+    <string name="notif_failed">Keine Verbindung: %1$s</string>
+    <string name="notif_serving">Erreichbar auf Port %1$d</string>
+</resources>

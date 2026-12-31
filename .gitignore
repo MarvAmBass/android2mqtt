@@ -1,0 +1,17 @@
+# Android / Gradle
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+.cxx/
+captures/
+.externalNativeBuild/
+
+# Signing material must never be committed.
+*.jks
+*.keystore
+keystore.properties
+
+# macOS
+.DS_Store

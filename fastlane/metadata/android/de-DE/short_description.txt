@@ -1,0 +1,1 @@
+Sendet Akku- und Geraetedaten an MQTT und stellt sie ueber HTTP bereit.

@@ -1,0 +1,134 @@
+/*
+ * android2mqtt - publish Android device telemetry to MQTT
+ * Copyright (C) 2026 MarvAmBass
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package io.github.marvambass.android2mqtt
+
+import android.view.View
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.TextView
+
+/**
+ * What is running, what it is reachable at, and what still needs permission.
+ *
+ * The checks section is the one place a user can see WHY values might have
+ * stopped arriving: a suspended collector, blocked notifications or a refused
+ * location are all silent failures otherwise.
+ */
+class DashboardTab(private val activity: MainActivity, root: View) {
+
+    private val toggle: Button = root.findViewById(R.id.toggle)
+    private val serviceState: TextView = root.findViewById(R.id.serviceState)
+    private val mqttState: TextView = root.findViewById(R.id.mqttState)
+    private val httpState: TextView = root.findViewById(R.id.httpState)
+    private val dozeState: TextView = root.findViewById(R.id.dozeState)
+    private val notifyState: TextView = root.findViewById(R.id.notifyState)
+    private val locationState: TextView = root.findViewById(R.id.locationState)
+    private val rowLocation: View = root.findViewById(R.id.rowLocation)
+    private val fixDoze: Button = root.findViewById(R.id.fixDoze)
+    private val fixNotify: Button = root.findViewById(R.id.fixNotify)
+    private val fixLocation: Button = root.findViewById(R.id.fixLocation)
+    private val autostart: CheckBox = root.findViewById(R.id.autostart)
+
+    private var suppressAutostartCallback = false
+
+    init {
+        toggle.setOnClickListener {
+            if (Settings.isRunning(activity)) {
+                activity.stopCollector()
+            } else {
+                activity.startCollector()
+            }
+        }
+        fixDoze.setOnClickListener { activity.requestDozeExemption() }
+        fixNotify.setOnClickListener { activity.requestNotificationPermission() }
+        fixLocation.setOnClickListener { activity.requestLocationPermission() }
+        autostart.setOnCheckedChangeListener { _, checked ->
+            if (suppressAutostartCallback) return@setOnCheckedChangeListener
+            val cfg = Settings.load(activity)
+            Settings.save(activity, cfg.copy(autostart = checked))
+        }
+    }
+
+    fun refresh() {
+        val cfg = Settings.load(activity)
+        val running = Settings.isRunning(activity)
+
+        toggle.setText(if (running) R.string.stop else R.string.start)
+        toggle.isEnabled = cfg.isUsable || running
+
+        serviceState.setText(
+            when {
+                !cfg.isUsable -> R.string.not_configured
+                running -> R.string.service_running
+                else -> R.string.service_stopped
+            },
+        )
+
+        mqttState.text = when {
+            !cfg.mqttEnabled -> activity.getString(R.string.mqtt_off)
+            !cfg.mqttUsable -> activity.getString(R.string.mqtt_incomplete)
+            else -> buildString {
+                append("${cfg.host}:${cfg.port}")
+                if (cfg.useAuth) append("  (${cfg.username})")
+                append('\n')
+                append("${cfg.baseTopic}/state\n")
+                append("${cfg.baseTopic}/LWT\n")
+                append(activity.getString(R.string.every_seconds, cfg.intervalSeconds))
+                if (running) {
+                    append("\n")
+                    append(
+                        ServiceStatus.mqttError?.let { "! $it" }
+                            ?: if (ServiceStatus.mqttConnected) "✓ connected" else "…",
+                    )
+                }
+            }
+        }
+
+        httpState.text = when {
+            !cfg.httpEnabled -> activity.getString(R.string.http_off)
+            !cfg.httpUsable -> activity.getString(R.string.need_port)
+            else -> buildString {
+                val ip = activity.collector.localIpv4()
+                if (ip == null) {
+                    append(activity.getString(R.string.http_no_address, cfg.httpPort))
+                } else {
+                    append("http://$ip:${cfg.httpPort}/metrics")
+                }
+                if (cfg.httpUseAuth) append("\n(${cfg.httpUsername})")
+                if (running) {
+                    append("\n")
+                    append(
+                        ServiceStatus.httpError?.let { "! $it" }
+                            ?: if (ServiceStatus.httpPort > 0) "✓ listening" else "…",
+                    )
+                }
+            }
+        }
+
+        val dozeOk = activity.isIgnoringBatteryOptimizations()
+        dozeState.setText(if (dozeOk) R.string.doze_ok else R.string.doze_warning)
+        fixDoze.visibility = if (dozeOk) View.GONE else View.VISIBLE
+
+        val notifyOk = activity.hasNotificationPermission()
+        notifyState.setText(if (notifyOk) R.string.notify_ok else R.string.notify_missing)
+        fixNotify.visibility = if (notifyOk) View.GONE else View.VISIBLE
+
+        // Only worth mentioning if the user actually asked for a value that
+        // needs it; otherwise it is noise about a permission nobody wants.
+        if (cfg.needsLocation) {
+            rowLocation.visibility = View.VISIBLE
+            val ok = activity.collector.hasLocationPermission()
+            locationState.setText(if (ok) R.string.location_ok else R.string.location_missing)
+            fixLocation.visibility = if (ok) View.GONE else View.VISIBLE
+        } else {
+            rowLocation.visibility = View.GONE
+        }
+
+        suppressAutostartCallback = true
+        autostart.isChecked = cfg.autostart
+        suppressAutostartCallback = false
+    }
+}
