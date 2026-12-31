@@ -1,0 +1,12 @@
+Der Broker wartet jetzt das Zehnfache des Sendeintervalls, bevor er dieses
+Geraet aufgibt, mindestens aber zehn Minuten. Vorher war es das Doppelte, bei
+der Voreinstellung also drei Minuten Nachsicht - und ein Telefon auf Akku wird
+vom System regelmaessig laenger schlafen gelegt. Eine verzoegerte Sendung
+genuegte, damit der Broker das Testament veroeffentlichte und Empfaenger das
+Geraet als verschwunden anzeigten, obwohl es nur verspaetet war.
+
+Am Geraet gemessen: letzte Sendung, dreieinhalb Minuten spaeter als nicht
+verfuegbar gemeldet, dabei war nichts kaputt. Ein wirklich totes Geraet wird
+jetzt erst nach bis zu fuenfzehn Minuten als solches gemeldet - das ist die
+richtige Reihenfolge, denn ein verspaeteter Wert ist haeufig, ein totes Telefon
+selten.

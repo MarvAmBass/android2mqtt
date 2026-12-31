@@ -1,0 +1,11 @@
+The broker is now told to wait ten times the publish interval before giving up
+on this device, and never less than ten minutes. It used to be twice the
+interval, which at the default setting gave a three minute grace period - and a
+phone on battery is suspended by the system for longer than that routinely. One
+deferred cycle was enough for the broker to publish the will, so a consumer
+showed the device as gone when it was only late.
+
+Measured on a device: last value sent, device reported as unavailable three and
+a half minutes later, nothing actually wrong. A dead device now takes up to
+fifteen minutes to be reported as such, which is the right way round - a late
+value is common, a dead phone is rare.

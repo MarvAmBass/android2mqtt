@@ -31,10 +31,27 @@ class Publisher(private val cfg: Settings.Config) {
         clientId = cfg.clientId,
         username = cfg.effectiveUsername,
         password = cfg.effectivePassword,
-        // Twice the publish interval: the broker then declares us dead after
-        // 1.5x that with no traffic and publishes Offline by itself. That is
-        // the staleness signal consumers need, and it costs nothing here.
-        keepAliveSeconds = (cfg.intervalSeconds * 2).coerceIn(30, 65535),
+        /*
+         * Ten times the publish interval, and never under ten minutes.
+         *
+         * This was twice the interval, which sounds tidy and is far too tight.
+         * A phone on battery is put to sleep by the system whenever it feels
+         * like it, and a cycle that arrives late is normal rather than broken.
+         * At a 60 s interval the old figure gave the broker a three minute
+         * grace period, so one deferred cycle was enough for it to declare the
+         * device dead and publish the will - and a consumer then showed it as
+         * unavailable when nothing was wrong beyond Android saving power. That
+         * is indistinguishable, from the outside, from the device actually
+         * being gone, which makes the signal worth less the more often it
+         * fires.
+         *
+         * The cost of the longer figure is that a device which really has
+         * died takes up to fifteen minutes to be reported as such. That is the
+         * right way round: a late value is common and harmless, a dead device
+         * is rare, and anything that depends on noticing quickly should watch
+         * the value's own age rather than this.
+         */
+        keepAliveSeconds = keepAliveFor(cfg.intervalSeconds),
         willTopic = availabilityTopic,
         willPayload = OFFLINE,
     )
@@ -122,6 +139,16 @@ class Publisher(private val cfg: Settings.Config) {
         }.toString()
 
     companion object {
+        /**
+         * How long the broker should wait for traffic before giving up on us.
+         *
+         * Ten times the publish interval, never under ten minutes. Pulled out
+         * of the constructor so the reasoning has somewhere to live and a test
+         * can hold it: the figure looks arbitrary and is not.
+         */
+        fun keepAliveFor(intervalSeconds: Int): Int =
+            (intervalSeconds * 10).coerceIn(600, 65535)
+
         private const val TAG = "android2mqtt"
         // "Online"/"Offline" rather than "online"/"offline" or 1/0,
         // because it is what most MQTT firmware publishes on its LWT topic -
