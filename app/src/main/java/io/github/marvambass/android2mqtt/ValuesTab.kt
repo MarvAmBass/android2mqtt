@@ -114,10 +114,12 @@ class ValuesTab(private val activity: MainActivity, root: View) {
     private fun persist() {
         val selected = boxes.filterValues { it.isChecked }.keys.toSet()
         val cfg = Settings.load(activity)
-        Settings.save(
-            activity,
-            cfg.copy(selectedKeys = if (selected.size == Metrics.ALL.size) null else selected),
-        )
+        // Always store the explicit set, never collapse "all of them" to null.
+        // Null is the never-configured default and means "everything except the
+        // location-gated values", so writing it back for a full selection threw
+        // the two WiFi values away - ticking the fourteenth box silently undid
+        // the two the user had just asked for.
+        Settings.save(activity, cfg.copy(selectedKeys = selected))
         refresh()
         activity.nudgeCollector()
     }

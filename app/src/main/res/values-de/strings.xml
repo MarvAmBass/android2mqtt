@@ -57,6 +57,7 @@
     <string name="notify_missing">Benachrichtigungen sind blockiert — ohne sie darf die Erfassung nicht im Vordergrund laufen.</string>
     <string name="location_ok">Standort erlaubt — WLAN-Name und Signalstärke sind verfügbar.</string>
     <string name="location_missing">Standort abgelehnt — WLAN-Name und Signalstärke bleiben leer.</string>
+    <string name="location_unused">Standort nicht erteilt — nur für die beiden WLAN-Werte nötig.</string>
     <string name="no_location">Ohne Standortberechtigung bleiben WLAN-Name und Signalstärke aus.</string>
 
     <!-- Werte -->

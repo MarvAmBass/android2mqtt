@@ -116,16 +116,20 @@ class DashboardTab(private val activity: MainActivity, root: View) {
         notifyState.setText(if (notifyOk) R.string.notify_ok else R.string.notify_missing)
         fixNotify.visibility = if (notifyOk) View.GONE else View.VISIBLE
 
-        // Only worth mentioning if the user actually asked for a value that
-        // needs it; otherwise it is noise about a permission nobody wants.
-        if (cfg.needsLocation) {
-            rowLocation.visibility = View.VISIBLE
-            val ok = activity.collector.hasLocationPermission()
-            locationState.setText(if (ok) R.string.location_ok else R.string.location_missing)
-            fixLocation.visibility = if (ok) View.GONE else View.VISIBLE
-        } else {
-            rowLocation.visibility = View.GONE
-        }
+        // Always shown, even when nothing currently needs it. This app knows
+        // exactly which permissions it can ask for, so stating where each one
+        // stands beats leaving the user to guess why a value is empty - and the
+        // button lets them grant it ahead of selecting the value.
+        rowLocation.visibility = View.VISIBLE
+        val locationOk = activity.collector.hasLocationPermission()
+        locationState.setText(
+            when {
+                locationOk -> R.string.location_ok
+                cfg.needsLocation -> R.string.location_missing
+                else -> R.string.location_unused
+            },
+        )
+        fixLocation.visibility = if (locationOk) View.GONE else View.VISIBLE
 
         suppressAutostartCallback = true
         autostart.isChecked = cfg.autostart

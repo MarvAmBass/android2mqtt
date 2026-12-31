@@ -82,11 +82,6 @@ class MainActivity : Activity() {
         // needs to be; afterwards the dashboard is the useful page.
         select(if (Settings.load(this).isUsable) 0 else 2)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            !hasNotificationPermission()
-        ) {
-            requestNotificationPermission()
-        }
     }
 
     /**
@@ -158,6 +153,17 @@ class MainActivity : Activity() {
     // ----------------------------------------------------------- service
 
     fun startCollector() {
+        // Asked here rather than on first launch. A permission dialog thrown up
+        // over a screen the user has not read yet gets dismissed on reflex, and
+        // a denied POST_NOTIFICATIONS hides the foreground-service notification
+        // - so the one visible sign that the collector is alive disappears
+        // before the user has even started it. At this point the request has an
+        // obvious reason behind it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !hasNotificationPermission()
+        ) {
+            requestNotificationPermission()
+        }
         startForegroundService(Intent(this, TelemetryService::class.java))
         redraw()
     }

@@ -6,6 +6,7 @@
 package io.github.marvambass.android2mqtt
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,6 +70,30 @@ class SelectionTest {
         assertTrue(cfg.needsLocation)
         assertTrue(cfg.isSelected("wifi_ssid"))
         assertFalse("an explicit choice is exhaustive", cfg.isSelected("battery_temperature"))
+    }
+
+    /**
+     * The trap that cost two WiFi values: a full selection used to be stored as
+     * null to save a few bytes, and null means "the default". Once the default
+     * stopped being "everything", saving a complete selection silently threw
+     * away the very values the user had just ticked.
+     */
+    @Test
+    fun `no selection and every selection are not the same thing`() {
+        val defaulted = fresh().copy(selectedKeys = null)
+        val everything = fresh().copy(selectedKeys = Metrics.ALL.map { it.key }.toSet())
+
+        assertEquals(
+            "an explicit full selection must mean all of them",
+            Metrics.ALL.size,
+            Metrics.selected(everything).size,
+        )
+        assertNotEquals(
+            "null must never be written back for a full selection while these differ",
+            Metrics.selected(defaulted).size,
+            Metrics.selected(everything).size,
+        )
+        assertTrue("an explicit full selection does need location", everything.needsLocation)
     }
 
     @Test

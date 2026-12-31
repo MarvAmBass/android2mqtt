@@ -59,6 +59,7 @@
     <string name="notify_missing">Notifications are blocked — the collector may not run in the foreground without them.</string>
     <string name="location_ok">Location granted — WiFi name and signal are available.</string>
     <string name="location_missing">Location denied — WiFi name and signal stay empty.</string>
+    <string name="location_unused">Location not granted — only needed for the two WiFi values.</string>
     <string name="no_location">Without the location permission the WiFi name and signal stay off.</string>
 
     <!-- Values -->
