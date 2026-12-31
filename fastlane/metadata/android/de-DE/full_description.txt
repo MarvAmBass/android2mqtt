@@ -8,7 +8,7 @@ Senden, Abrufen oder beides: Jedes wird einzeln eingeschaltet und eingerichtet.
 Gebaut fuer eine Aufgabe: den Akkustand eines dauerhaft ladenden Telefons zu
 kennen, damit etwas anderes dessen Steckdose schalten kann.
 
-* Keinerlei Abhaengigkeiten. Das APK ist rund 90 KB gross.
+* Keinerlei Abhaengigkeiten. Das APK ist rund 100 KB gross.
 * Nur lesend, in beide Richtungen. Der MQTT-Client abonniert nie, und der
   HTTP-Endpunkt beantwortet ausschliesslich GET und HEAD - weder der Broker noch
   ein Abrufer kann das Telefon zu einer Handlung bewegen.

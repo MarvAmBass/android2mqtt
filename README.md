@@ -13,7 +13,7 @@ anything by the broker.
 
 ## Design
 
-**No dependencies.** Not one. The release APK is about 90 KB.
+**No dependencies.** Not one. The release APK is about 100 KB.
 
 * MQTT 3.1.1 is implemented in [`Mqtt.kt`](app/src/main/java/io/github/marvambass/android2mqtt/Mqtt.kt),
   about 230 lines. The app only ever needs CONNECT, PUBLISH, PINGREQ and
@@ -257,7 +257,7 @@ Needs a JDK 17 and the Android SDK (platform 35). No Android Studio required.
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest    # MQTT packets, HTTP endpoint, exposition format
 ./gradlew assembleDebug        # installable, debug-signed
-./gradlew assembleRelease      # shrunk with R8, ~90 KB
+./gradlew assembleRelease      # shrunk with R8, ~100 KB
 ```
 
 The release build is unsigned unless `ANDROID2MQTT_KEYSTORE` and the matching

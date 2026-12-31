@@ -7,7 +7,7 @@ Push, pull, or both: each is switched on and configured on its own.
 Built for one job: knowing the battery state of a phone that lives on a charger,
 so something else can switch that charger off and on.
 
-* No dependencies at all. The APK is around 90 KB.
+* No dependencies at all. The APK is around 100 KB.
 * Read only, in both directions. The MQTT client never subscribes and the HTTP
   endpoint answers GET and HEAD only, so nothing arriving from the broker or
   from a scraper can make the phone act.
