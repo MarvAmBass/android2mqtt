@@ -60,8 +60,8 @@ Everything except the last two needs **no permission at all**.
 |---|---|---|---|
 | `battery_level` | Battery level | % | `device_class: battery` |
 | `battery_state` | Battery state | | charging / discharging / full / not_charging |
-| `is_charging` | Charging | | binary sensor |
-| `battery_plugged` | Charger | | ac / usb / wireless / none |
+| `charging` | Charging | | binary sensor |
+| `charger` | Charger | | ac / usb / wireless / none |
 | `battery_temperature` | Battery temperature | °C | |
 | `battery_voltage` | Battery voltage | V | diagnostic |
 | `battery_health` | Battery health | | diagnostic |
@@ -127,9 +127,9 @@ android2mqtt_up{device="phone"} 1
 # HELP android2mqtt_battery_level_percent Battery level
 # TYPE android2mqtt_battery_level_percent gauge
 android2mqtt_battery_level_percent{device="phone"} 73
-# HELP android2mqtt_is_charging Charging
-# TYPE android2mqtt_is_charging gauge
-android2mqtt_is_charging{device="phone"} 1
+# HELP android2mqtt_charging Charging
+# TYPE android2mqtt_charging gauge
+android2mqtt_charging{device="phone"} 1
 # HELP android2mqtt_battery_state Battery state
 # TYPE android2mqtt_battery_state gauge
 android2mqtt_battery_state{device="phone",value="charging"} 1

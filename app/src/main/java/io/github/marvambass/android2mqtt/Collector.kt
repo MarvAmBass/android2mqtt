@@ -86,9 +86,9 @@ class Collector(private val context: Context) {
             BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "not_charging"
             else -> "unknown"
         }
-        out["is_charging"] = onOff(status == BatteryManager.BATTERY_STATUS_CHARGING)
+        out["charging"] = onOff(status == BatteryManager.BATTERY_STATUS_CHARGING)
 
-        out["battery_plugged"] = when (intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
+        out["charger"] = when (intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
             BatteryManager.BATTERY_PLUGGED_AC -> "ac"
             BatteryManager.BATTERY_PLUGGED_USB -> "usb"
             BatteryManager.BATTERY_PLUGGED_WIRELESS -> "wireless"

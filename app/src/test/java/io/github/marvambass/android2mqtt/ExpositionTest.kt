@@ -34,8 +34,8 @@ class ExpositionTest {
 
     @Test
     fun `booleans become one and zero`() {
-        val out = render(mapOf("is_charging" to "ON", "screen_on" to "OFF"))
-        assertTrue(out, out.contains("""android2mqtt_is_charging{device="phone"} 1"""))
+        val out = render(mapOf("charging" to "ON", "screen_on" to "OFF"))
+        assertTrue(out, out.contains("""android2mqtt_charging{device="phone"} 1"""))
         assertTrue(out, out.contains("""android2mqtt_screen_on{device="phone"} 0"""))
     }
 

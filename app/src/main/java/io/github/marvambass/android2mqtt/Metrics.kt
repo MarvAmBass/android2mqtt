@@ -20,6 +20,15 @@ package io.github.marvambass.android2mqtt
  * permission from 8.1 onwards. They are skipped entirely unless the user turns
  * them on, and they are never required for anything else to work.
  */
+/**
+ * One published value.
+ *
+ * **[name] must slugify to [key].** Home Assistant builds an entity id from the
+ * device name plus the display name - NOT from the `object_id` the discovery
+ * document suggests - so a name that slugifies to something else produces an
+ * entity whose id disagrees with the key shown in the app, in the MQTT payload
+ * and in the Prometheus output. MetricsNamingTest holds us to it.
+ */
 data class Metric(
     val key: String,
     val name: String,
@@ -63,14 +72,14 @@ object Metrics {
             icon = "mdi:battery-charging",
         ),
         Metric(
-            key = "battery_plugged",
+            key = "charger",
             name = "Charger",
             kind = Metric.Kind.TEXT,
             stateClass = null,
             icon = "mdi:power-plug",
         ),
         Metric(
-            key = "is_charging",
+            key = "charging",
             name = "Charging",
             kind = Metric.Kind.BOOL,
             deviceClass = "battery_charging",
