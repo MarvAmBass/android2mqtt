@@ -10,6 +10,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.BufferedReader
+import java.net.InetSocketAddress
+import java.net.ServerSocket
 import java.net.Socket
 import java.util.Base64
 
@@ -36,6 +38,34 @@ class MetricsServerTest {
         if (auth != null) head.append("Authorization: Basic $auth\r\n")
         head.append("\r\n")
         return request(port, head.toString())
+    }
+
+    /**
+     * A free port BELOW the ephemeral range.
+     *
+     * The two rebind tests note a port, stop the server and bind that very port
+     * again. Asking the OS for port 0 lands inside the range it hands out to
+     * OUTGOING connections - so between the stop and the rebind a client socket
+     * from elsewhere in the suite can be given exactly that port, and the
+     * rebind then fails with BindException for a reason that has nothing to do
+     * with the server under test. That is not hypothetical: it failed on a
+     * Linux runner while the same commit passed on a BSD-derived host, which is
+     * the signature of a race rather than a defect.
+     */
+    private fun reservePort(): Int {
+        for (port in 18_000..18_199) {
+            val probe = ServerSocket()
+            try {
+                probe.reuseAddress = true
+                probe.bind(InetSocketAddress(port))
+                return port
+            } catch (_: java.io.IOException) {
+                continue
+            } finally {
+                runCatching { probe.close() }
+            }
+        }
+        throw AssertionError("no free port in 18000..18199")
     }
 
     private fun basic(user: String, pass: String): String =
@@ -164,9 +194,10 @@ class MetricsServerTest {
 
     @Test
     fun `stop releases the port so it can be bound again`() {
-        val s = server()
+        val port = reservePort()
+        val s = MetricsServer(port, "", "", { "# ok\n" })
         s.start()
-        val port = s.boundPort
+        assertEquals(port, s.boundPort)
         s.stop()
         val again = MetricsServer(port, "", "", { "# ok\n" })
         try {
@@ -190,9 +221,9 @@ class MetricsServerTest {
         // because Java states the initial value of SO_REUSEADDR is undefined -
         // not because a failure was reproduced here. The case was exercised on
         // a device instead.
-        val s = server()
+        val port = reservePort()
+        val s = MetricsServer(port, "", "", { "# ok\n" })
         s.start()
-        val port = s.boundPort
         repeat(3) {
             assertTrue(
                 "the first server must serve before the port is reused",
