@@ -47,6 +47,13 @@ class Publisher(private val cfg: Settings.Config) {
         Log.i(TAG, "connected to ${cfg.host}:${cfg.port} as ${cfg.clientId}")
     }
 
+    /**
+     * Prove the link is alive before trusting it with a cycle of values.
+     * Delegated straight through: the staleness problem belongs to the socket,
+     * not to anything this class adds on top of it.
+     */
+    fun ping() = mqtt.ping()
+
     fun disconnect() {
         runCatching {
             if (mqtt.isConnected) {

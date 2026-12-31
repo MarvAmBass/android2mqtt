@@ -16,9 +16,9 @@ anything by the broker.
 **No dependencies.** Not one. The release APK is about 90 KB.
 
 * MQTT 3.1.1 is implemented in [`Mqtt.kt`](app/src/main/java/io/github/marvambass/android2mqtt/Mqtt.kt),
-  about 200 lines. The app only ever needs CONNECT, PUBLISH and DISCONNECT; a
-  full client library would add a megabyte and a pile of code nobody here reads
-  to deliver three packet types. The packet encoder is covered by
+  about 230 lines. The app only ever needs CONNECT, PUBLISH, PINGREQ and
+  DISCONNECT; a full client library would add a megabyte and a pile of code
+  nobody here reads to deliver four packet types. The packet encoder is covered by
   [byte-level tests](app/src/test/java/io/github/marvambass/android2mqtt/MqttTest.kt) that
   check it field by field against the OASIS specification, and CI runs them
   before anything else.
@@ -28,13 +28,24 @@ anything by the broker.
   one GET would cost more than the whole app. It is covered by tests that speak
   to it over a real socket, and was checked against `curl` as well.
 
-  In total 31 tests cover the two hand-written protocols, the exposition format
+  In total 38 tests cover the two hand-written protocols, the exposition format
   and which values a fresh install publishes. They are not decoration: writing
   them turned up two bugs a real client would have hit, and one case where the
   app asked for a permission it had been designed not to need.
 * JSON comes from `org.json` in the Android framework.
 * The interface is plain `android.app.Activity` and `findViewById`. AppCompat
   and Material would be larger than the rest of the app together.
+
+**It expects the connection to break.** A phone moves in and out of sleep, and
+a broker that has stopped waiting does not announce it: the next write
+disappears into the kernel buffer and looks like a success. So a cycle begins
+with a PINGREQ, the one exchange whose answer proves the link is alive in both
+directions, and a cycle that fails anyway reconnects and sends again at once
+rather than waiting for the next interval. That difference matters more than it
+sounds. By the time a skipped cycle came round again, the broker had published
+the will, and the consumer showed the device as unavailable on nothing but this
+app's own bookkeeping. The dashboard counts the reconnects, so a broker that
+keeps dropping the connection becomes visible instead of merely being felt.
 
 **Read only, in both directions.** The MQTT client never subscribes, and the
 HTTP endpoint serves `GET` and `HEAD` and nothing else. That is a security

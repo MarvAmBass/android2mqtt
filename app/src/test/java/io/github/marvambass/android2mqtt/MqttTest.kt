@@ -7,6 +7,7 @@ package io.github.marvambass.android2mqtt
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -28,7 +29,11 @@ import kotlin.concurrent.thread
 class MqttTest {
 
     /** Minimal broker: accepts one connection, replies CONNACK, records bytes. */
-    private class FakeBroker(private val connackCode: Int = 0) : AutoCloseable {
+    private class FakeBroker(
+        private val connackCode: Int = 0,
+        /** What to answer a PINGREQ with. Null stays silent, to test a timeout. */
+        private val pingReply: ByteArray? = byteArrayOf(0xD0.toByte(), 0x00),
+    ) : AutoCloseable {
         val server = ServerSocket(0)
         val packets = ArrayBlockingQueue<Pair<Int, ByteArray>>(32)
         val port get() = server.localPort
@@ -48,6 +53,12 @@ class MqttTest {
                         if (type shr 4 == 1) { // CONNECT -> CONNACK
                             out.write(byteArrayOf(0x20, 0x02, 0x00, connackCode.toByte()))
                             out.flush()
+                        }
+                        if (type shr 4 == 12) { // PINGREQ -> PINGRESP
+                            pingReply?.let {
+                                out.write(it)
+                                out.flush()
+                            }
                         }
                     }
                 }
@@ -244,4 +255,48 @@ class MqttTest {
             c.close()
         }
     }
+    @Test
+    fun `a ping is sent as a bare PINGREQ and the connection stays usable`() {
+        FakeBroker().use { broker ->
+            val c = client(broker.port)
+            c.connect()
+            broker.next() // CONNECT
+
+            c.ping()
+            val (type, body) = broker.next()
+            assertEquals("PINGREQ is packet type 12", 12, type shr 4)
+            assertEquals("PINGREQ carries no payload at all", 0, body.size)
+
+            // The point of the ping is that the link is still good afterwards.
+            c.publish("after/ping", "still here", retained = false)
+            val (pubType, _) = broker.next()
+            assertEquals(3, pubType shr 4)
+            c.close()
+        }
+    }
+
+    @Test
+    fun `a broker that never answers a ping is reported rather than assumed alive`() {
+        // The whole reason for pinging is to find out that a connection is dead.
+        // A ping that silently counts as success would be worse than no ping.
+        FakeBroker(pingReply = null).use { broker ->
+            val c = client(broker.port)
+            c.connect(timeoutMs = 400)
+            broker.next() // CONNECT
+            assertThrows(java.io.IOException::class.java) { c.ping() }
+            c.close()
+        }
+    }
+
+    @Test
+    fun `a protocol error is an IOException so one catch covers a dead link`() {
+        // TelemetryService reconnects on IOException. If MqttException sat
+        // outside that hierarchy, a broker talking nonsense would escape the
+        // retry and skip a whole publish cycle.
+        assertTrue(
+            "MqttException must be an IOException",
+            java.io.IOException::class.java.isAssignableFrom(MqttException::class.java),
+        )
+    }
+
 }

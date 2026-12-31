@@ -38,6 +38,7 @@
     <string name="service_running">Die Erfassung läuft.</string>
     <string name="service_stopped">Die Erfassung ist gestoppt.</string>
     <string name="not_configured">Noch nichts eingerichtet — siehe Einstellungen.</string>
+    <string name="reconnects">"  (%1$d\u00d7 neu verbunden)"</string>
     <string name="mqtt_off">Ausgeschaltet.</string>
     <string name="mqtt_incomplete">Eingeschaltet, aber ohne Host.</string>
     <string name="http_off">Ausgeschaltet.</string>

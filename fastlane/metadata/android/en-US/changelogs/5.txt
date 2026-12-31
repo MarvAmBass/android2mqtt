@@ -1,0 +1,13 @@
+Reliability.
+
+A cycle now begins with a PINGREQ, the only exchange that proves the broker is
+still there: a write into a dead connection looks like a success and is not
+noticed until much later. A cycle that fails anyway reconnects and sends again
+at once instead of waiting a whole interval, during which the broker had already
+published the will and consumers showed the device as unavailable. The dashboard
+counts the reconnects.
+
+The network name is read the supported way, through the WifiInfo handed to a
+registered callback. The old call returns a placeholder to most callers from
+Android 12 on, so the name stayed empty while the signal strength beside it was
+live.

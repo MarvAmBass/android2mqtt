@@ -16,6 +16,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.IBinder
 import android.util.Log
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -57,6 +58,9 @@ class TelemetryService : Service() {
     override fun onCreate() {
         super.onCreate()
         collector = Collector(this)
+        // Registered as the service starts, so the first publish already has a
+        // network name rather than an empty one that fills in a tick later.
+        collector.watchWifi()
         createChannel()
     }
 
@@ -200,7 +204,30 @@ class TelemetryService : Service() {
             }
 
             val selected = Metrics.selected(config).map { it.key }.toSet()
-            pub.publishState(values.filterKeys { it in selected })
+            val payload = values.filterKeys { it in selected }
+            try {
+                // A ping first when the link has been idle. PINGRESP is the only
+                // answer that proves the broker is still there; a bare write
+                // would disappear into the kernel buffer and look like success.
+                if (!needsReconnect) pub.ping()
+                pub.publishState(payload)
+            } catch (stale: IOException) {
+                // The broker closed the connection while we believed it open -
+                // a phone sleeping through a keep alive window does this
+                // routinely. Giving up here would skip the whole cycle and
+                // leave the values stale for a full interval, by which time the
+                // broker has published the will and Home Assistant shows the
+                // device as unavailable on nothing but our own bookkeeping.
+                // Reconnecting and sending once more costs milliseconds.
+                Log.w(TAG, "publish failed (${'$'}{stale.message}), reconnecting once")
+                runCatching { pub.disconnect() }
+                pub = Publisher(config)
+                pub.connect()
+                publisher = pub
+                publishDiscovery(pub, config)
+                pub.publishState(payload)
+                ServiceStatus.reconnects += 1
+            }
             ServiceStatus.mqttConnected = true
             ServiceStatus.mqttError = null
             ServiceStatus.lastPublishEpochMs = System.currentTimeMillis()

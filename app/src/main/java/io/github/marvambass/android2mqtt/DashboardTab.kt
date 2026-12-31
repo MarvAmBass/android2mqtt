@@ -83,6 +83,14 @@ class DashboardTab(private val activity: MainActivity, root: View) {
                         ServiceStatus.mqttError?.let { "! $it" }
                             ?: if (ServiceStatus.mqttConnected) "✓ connected" else "…",
                     )
+                    // Shown only once it has happened, so a healthy setup stays
+                    // quiet. A few over a day is a phone moving through sleep
+                    // states; a number climbing with every tick says the broker
+                    // keeps dropping us and the keep alive or interval is wrong.
+                    val reconnects = ServiceStatus.reconnects
+                    if (reconnects > 0) {
+                        append(activity.getString(R.string.reconnects, reconnects))
+                    }
                 }
             }
         }

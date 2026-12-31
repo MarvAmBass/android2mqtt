@@ -12,7 +12,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.os.Build
@@ -31,6 +33,22 @@ import kotlin.math.roundToInt
  * they can be read on demand without keeping a receiver registered.
  */
 class Collector(private val context: Context) {
+
+    private companion object {
+        /**
+         * What Android substitutes for a network name it will not hand over.
+         * WifiManager.UNKNOWN_SSID only became public API in 30 while this app
+         * supports 28, and referencing it would be inlined to this same string
+         * anyway - so the literal is both honest about the bytecode and valid
+         * on every version.
+         */
+        const val UNKNOWN_SSID = "<unknown ssid>"
+    }
+
+    /** The last unredacted WifiInfo the system handed us. See [watchWifi]. */
+    @Volatile
+    private var liveWifi: WifiInfo? = null
+    private var wifiWatched = false
 
     fun collect(withLocation: Boolean): Map<String, String> {
         val out = LinkedHashMap<String, String>()
@@ -158,21 +176,75 @@ class Collector(private val context: Context) {
 
     // ------------------------------------------------- optional, location-gated
 
-    @Suppress("DEPRECATION")
+    /**
+     * The network name is the one value Android keeps tightening, and getting
+     * it wrong looks exactly like a missing permission.
+     *
+     * WifiManager.connectionInfo is deprecated and from Android 12 hands most
+     * callers the literal <unknown ssid> no matter what they have been granted,
+     * while the signal strength beside it comes through untouched - so the name
+     * stayed empty while the dBm figure was live, which is a confusing thing to
+     * stare at. The supported route is the WifiInfo carried by the network
+     * capabilities, with one trap: the copy from getNetworkCapabilities() is
+     * redacted even with location granted, and only the copy handed to a
+     * registered callback carries the real name. From Android 12 that callback
+     * has to ask for the unredacted version explicitly.
+     *
+     * Hence three paths, newest first, each the best available on its version.
+     */
     private fun wifi(out: MutableMap<String, String>) {
         runCatching {
-            val wm = context.applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val info = wm.connectionInfo ?: return
-            // Android hands back <unknown ssid> when it does not like the caller;
-            // publishing that string would be worse than publishing nothing.
-            val ssid = info.ssid?.trim('"')
-            if (!ssid.isNullOrBlank() && ssid != WifiManager.UNKNOWN_SSID) {
+            val live = liveWifi
+            val legacy = legacyWifiInfo()
+            val ssid = pickSsid(live) ?: pickSsid(legacy)
+            if (ssid != null) {
                 out["wifi_ssid"] = ssid
             }
-            info.rssi.takeIf { it != 0 && it > -127 }?.let {
+            val rssi = live?.rssi ?: legacy?.rssi
+            rssi?.takeIf { it != 0 && it > -127 }?.let {
                 out["wifi_signal"] = it.toString()
             }
+        }
+    }
+
+    /** Null unless the name is real: blank and the <unknown ssid> stand-in are not. */
+    private fun pickSsid(info: WifiInfo?): String? {
+        val ssid = info?.ssid?.trim('"')
+        return ssid?.takeIf { it.isNotBlank() && it != UNKNOWN_SSID }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun legacyWifiInfo(): WifiInfo? = runCatching {
+        (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager)
+            .connectionInfo
+    }.getOrNull()
+
+    /**
+     * Registered once and left running for the life of the process. The callback
+     * is the only source of an unredacted name, and it costs nothing while idle
+     * - it is handed the capabilities Android was going to compute anyway.
+     */
+    fun watchWifi() {
+        if (wifiWatched || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        wifiWatched = true
+        runCatching {
+            val cm = context.applicationContext
+                .getSystemService(ConnectivityManager::class.java) ?: return
+            val cb = object : ConnectivityManager.NetworkCallback(
+                FLAG_INCLUDE_LOCATION_INFO,
+            ) {
+                override fun onCapabilitiesChanged(
+                    network: Network,
+                    caps: NetworkCapabilities,
+                ) {
+                    liveWifi = caps.transportInfo as? WifiInfo
+                }
+
+                override fun onLost(network: Network) {
+                    liveWifi = null
+                }
+            }
+            cm.registerDefaultNetworkCallback(cb)
         }
     }
 

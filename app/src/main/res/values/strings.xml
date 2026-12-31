@@ -40,6 +40,7 @@
     <string name="service_running">The collector is running.</string>
     <string name="service_stopped">The collector is stopped.</string>
     <string name="not_configured">Nothing configured yet — see Settings.</string>
+    <string name="reconnects">"  (reconnected %1$d\u00d7)"</string>
     <string name="mqtt_off">Switched off.</string>
     <string name="mqtt_incomplete">Switched on, but no host set.</string>
     <string name="http_off">Switched off.</string>

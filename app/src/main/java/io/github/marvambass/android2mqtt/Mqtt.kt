@@ -6,6 +6,7 @@
 package io.github.marvambass.android2mqtt
 
 import java.io.DataInputStream
+import java.io.IOException
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -44,6 +45,7 @@ class Mqtt(
 ) {
     private var socket: Socket? = null
     private var out: OutputStream? = null
+    private var inp: DataInputStream? = null
 
     val isConnected: Boolean
         get() = socket?.let { it.isConnected && !it.isClosed } == true
@@ -54,6 +56,10 @@ class Mqtt(
         s.tcpNoDelay = true
         s.connect(InetSocketAddress(host, port), timeoutMs)
         s.soTimeout = timeoutMs
+        // Let the kernel probe an idle connection too. It will not catch a
+        // broker that closed cleanly while we were asleep, but it does catch a
+        // peer that vanished without a FIN, which a phone on wifi does often.
+        s.keepAlive = true
         val o = s.getOutputStream()
 
         o.write(buildConnect())
@@ -80,6 +86,30 @@ class Mqtt(
 
         socket = s
         out = o
+        inp = input
+    }
+
+    /**
+     * PINGREQ, and wait for the PINGRESP.
+     *
+     * The only exchange that proves the link is alive in BOTH directions. A
+     * half-open TCP connection swallows writes into the kernel buffer and
+     * reports the failure on some later send, so a publish can look like it
+     * succeeded while the broker has long since given up on us and published
+     * the will.
+     */
+    fun ping() {
+        val o = out ?: throw MqttException("Not connected")
+        val i = inp ?: throw MqttException("Not connected")
+        synchronized(this) {
+            o.write(byteArrayOf(0xC0.toByte(), 0x00))
+            o.flush()
+            val type = i.readUnsignedByte()
+            val len = readRemainingLength(i)
+            if (type shr 4 != 13 || len != 0) {
+                throw MqttException("Unexpected reply to PINGREQ (0x${'$'}{type.toString(16)})")
+            }
+        }
     }
 
     fun publish(topic: String, payload: String, retained: Boolean) {
@@ -117,6 +147,7 @@ class Mqtt(
         runCatching { socket?.close() }
         socket = null
         out = null
+        inp = null
     }
 
     // ------------------------------------------------------------- packets
@@ -192,4 +223,10 @@ class Mqtt(
     }
 }
 
-class MqttException(message: String) : Exception(message)
+/**
+ * A protocol-level failure IS an I/O failure, so this extends IOException
+ * rather than Exception: one catch then covers both a broken pipe from the
+ * socket and a broker that answered something unexpected, which is exactly the
+ * set of problems a reconnect fixes.
+ */
+class MqttException(message: String) : IOException(message)

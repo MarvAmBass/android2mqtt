@@ -20,11 +20,20 @@ object ServiceStatus {
     @Volatile var httpError: String? = null
     @Volatile var lastPublishEpochMs: Long = 0L
 
+    /**
+     * How often a publish had to reconnect mid-cycle. Worth showing: a handful
+     * over a day is a phone moving between sleep states, a count climbing with
+     * every tick means the broker is dropping us and the interval or the keep
+     * alive is wrong.
+     */
+    @Volatile var reconnects: Int = 0
+
     fun reset() {
         mqttConnected = false
         mqttError = null
         httpPort = 0
         httpError = null
         lastPublishEpochMs = 0L
+        reconnects = 0
     }
 }

@@ -1,0 +1,14 @@
+Zuverlaessigkeit.
+
+Ein Zyklus beginnt jetzt mit einem PINGREQ, dem einzigen Austausch, der
+beweist, dass der Broker noch da ist: Ein Schreibvorgang in eine tote
+Verbindung sieht wie ein Erfolg aus und faellt erst viel spaeter auf. Ein
+Zyklus, der trotzdem scheitert, verbindet sich sofort neu und sendet erneut,
+statt ein ganzes Intervall zu warten - in dem der Broker laengst das Testament
+veroeffentlicht hatte und Empfaenger das Geraet als nicht verfuegbar anzeigten.
+Die Uebersicht zaehlt die Neuverbindungen mit.
+
+Der Netzwerkname wird auf dem unterstuetzten Weg gelesen, ueber die WifiInfo,
+die einem registrierten Rueckruf uebergeben wird. Der alte Aufruf liefert ab
+Android 12 den meisten Aufrufern einen Platzhalter, weshalb der Name leer
+blieb, waehrend die Signalstaerke daneben aktuell war.
