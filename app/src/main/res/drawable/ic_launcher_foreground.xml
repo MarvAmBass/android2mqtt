@@ -7,22 +7,39 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <path
+    <!-- An adaptive icon's canvas is 108x108 but a launcher may mask it down to
+         a circle of about 66 across the middle. The phone body plus the signal
+         arcs to its right span x 37..87, so their visual centre sits at 62, not
+         54: the icon looks shoved to the right, and the arcs risk being clipped.
+         Scaling to 0.85 about the centre and nudging left by 3 puts the whole
+         composition inside the safe circle. The nudge is less than the bounding
+         box suggests on purpose: the solid phone body carries far more visual
+         weight than the thin arcs, so centring the box optically leans left.
+         Measured on a launcher rather than calculated. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.85"
+        android:scaleY="0.85"
+        android:translateX="-3">
+
+        <path
         android:fillColor="#FFFFFF"
         android:pathData="M42,28h24a5,5 0 0 1 5,5v42a5,5 0 0 1 -5,5h-24a5,5 0 0 1 -5,-5v-42a5,5 0 0 1 5,-5zM42,35v36h24v-36z" />
-    <path
+        <path
         android:fillColor="#FFFFFF"
         android:pathData="M51,74h6v4h-6z" />
-    <path
+        <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="3.5"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
         android:pathData="M74,44a14,14 0 0 1 0,20" />
-    <path
+        <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="3.5"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
         android:pathData="M80,38a22,22 0 0 1 0,32" />
+    </group>
 </vector>

@@ -25,6 +25,7 @@
             android:layout_height="wrap_content"
             android:hint="@string/device_name"
             android:inputType="text"
+            android:imeOptions="actionDone"
             android:maxLines="1"
             android:autofillHints="" />
 
@@ -63,6 +64,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/broker_host"
                 android:inputType="textUri"
+                android:imeOptions="actionDone"
                 android:maxLines="1"
                 android:autofillHints="" />
 
@@ -72,6 +74,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/broker_port"
                 android:inputType="number"
+                android:imeOptions="actionDone"
                 android:maxLines="1"
                 android:autofillHints="" />
 
@@ -81,6 +84,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/base_topic"
                 android:inputType="text"
+                android:imeOptions="actionDone"
                 android:maxLines="1"
                 android:autofillHints="" />
 
@@ -90,6 +94,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/interval"
                 android:inputType="number"
+                android:imeOptions="actionDone"
                 android:maxLines="1"
                 android:autofillHints="" />
 
@@ -114,6 +119,7 @@
                     android:layout_height="wrap_content"
                     android:hint="@string/username"
                     android:inputType="text"
+                    android:imeOptions="actionDone"
                     android:maxLines="1"
                     android:autofillHints="" />
 
@@ -123,6 +129,7 @@
                     android:layout_height="wrap_content"
                     android:hint="@string/password"
                     android:inputType="textPassword"
+                    android:imeOptions="actionDone"
                     android:maxLines="1"
                     android:autofillHints="" />
             </LinearLayout>
@@ -157,6 +164,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/http_port"
                 android:inputType="number"
+                android:imeOptions="actionDone"
                 android:maxLines="1"
                 android:autofillHints="" />
 
@@ -181,6 +189,7 @@
                     android:layout_height="wrap_content"
                     android:hint="@string/username"
                     android:inputType="text"
+                    android:imeOptions="actionDone"
                     android:maxLines="1"
                     android:autofillHints="" />
 
@@ -190,6 +199,7 @@
                     android:layout_height="wrap_content"
                     android:hint="@string/password"
                     android:inputType="textPassword"
+                    android:imeOptions="actionDone"
                     android:maxLines="1"
                     android:autofillHints="" />
             </LinearLayout>

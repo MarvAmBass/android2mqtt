@@ -1,5 +1,11 @@
 <resources>
     <!-- Platform theme: pulling in Material would cost more than the rest of
-         the app put together. -->
-    <style name="Theme.Android2Mqtt" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar" />
+         the app put together.
+
+         NoActionBar on purpose. The bar held nothing but the app name, which
+         the launcher already shows, and an action bar handles window insets
+         itself - so with one here there would be two things insetting the
+         content and the result depends on which Android version you are on.
+         MainActivity.padForSystemBars() is now the only one. -->
+    <style name="Theme.Android2Mqtt" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
 </resources>

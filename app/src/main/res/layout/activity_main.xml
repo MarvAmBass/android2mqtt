@@ -2,11 +2,30 @@
 <!-- Tabs without AndroidX or Material: a button bar that swaps the visibility
      of three sections. TabHost would be the platform answer and is deprecated;
      a fragment-based tab layout would mean pulling in AndroidX, which would be
-     larger than the whole app. -->
+     larger than the whole app.
+
+     The bar sits at the BOTTOM, where a thumb reaches it on a tall phone. On a
+     6-inch screen the top edge is the one place a one-handed grip cannot go. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include layout="@layout/tab_dashboard" />
+        <include layout="@layout/tab_values" />
+        <include layout="@layout/tab_settings" />
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:background="?android:attr/colorAccent" />
 
     <LinearLayout
         android:id="@+id/tabBar"
@@ -38,19 +57,4 @@
             android:layout_weight="1"
             android:text="@string/tab_settings" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:background="?android:attr/colorAccent" />
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <include layout="@layout/tab_dashboard" />
-        <include layout="@layout/tab_values" />
-        <include layout="@layout/tab_settings" />
-    </FrameLayout>
 </LinearLayout>

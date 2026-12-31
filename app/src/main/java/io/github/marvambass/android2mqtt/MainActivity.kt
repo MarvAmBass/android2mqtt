@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.Toast
 
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        padForSystemBars(findViewById(R.id.root))
         collector = Collector(this)
 
         dashboard = DashboardTab(this, findViewById(R.id.paneDashboard))
@@ -85,6 +87,39 @@ class MainActivity : Activity() {
         ) {
             requestNotificationPermission()
         }
+    }
+
+    /**
+     * From Android 15, an app targeting SDK 35 is drawn edge to edge whether it
+     * asks for it or not: the content runs underneath the status and navigation
+     * bars. Without this the tab bar sat behind the status bar at y=0, present
+     * in the layout, invisible on screen and impossible to tap - which looked
+     * for all the world like broken tabs.
+     *
+     * No AndroidX here, so this is the framework listener, with the pre-30
+     * accessors as the fallback. The IME is included in the inset so the tab bar
+     * rides above the keyboard rather than hiding behind it.
+     */
+    private fun padForSystemBars(root: View) {
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            val top: Int
+            val bottom: Int
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.ime(),
+                )
+                top = bars.top
+                bottom = bars.bottom
+            } else {
+                @Suppress("DEPRECATION")
+                top = insets.systemWindowInsetTop
+                @Suppress("DEPRECATION")
+                bottom = insets.systemWindowInsetBottom
+            }
+            v.setPadding(v.paddingLeft, top, v.paddingRight, bottom)
+            insets
+        }
+        root.requestApplyInsets()
     }
 
     private fun select(index: Int) {
