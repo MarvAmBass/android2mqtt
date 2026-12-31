@@ -1,0 +1,8 @@
+Every input field now carries a label above it. A hint vanishes the moment the
+field has content, so once a broker address was filled in there was nothing left
+to say what the field was - and the two credential pairs looked identical. The
+endpoint's user name and password now say so.
+
+Saving restarts the collector explicitly rather than relying on the next cycle
+noticing. The HTTP server is bound with SO_REUSEADDR so a restart on an
+unchanged port cannot fail against connections still in TIME_WAIT.

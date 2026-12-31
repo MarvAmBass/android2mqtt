@@ -7,6 +7,7 @@ package io.github.marvambass.android2mqtt
 
 import java.io.BufferedOutputStream
 import java.io.InputStream
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
@@ -64,7 +65,17 @@ class MetricsServer(
 
     fun start() {
         stop()
-        val s = ServerSocket(port)
+        // Bound in three steps rather than with ServerSocket(port), because the
+        // one-argument constructor binds before anything can be set on the
+        // socket and Java leaves the initial value of SO_REUSEADDR undefined.
+        // Saving the settings restarts this server on the same port, and a
+        // scrape that has just finished can still hold connections in
+        // TIME_WAIT on that address - without the flag the rebind then fails
+        // with "address already in use" and the endpoint stays down until
+        // something else restarts it.
+        val s = ServerSocket()
+        s.reuseAddress = true
+        s.bind(InetSocketAddress(port))
         server = s
         running.set(true)
         val p = Executors.newFixedThreadPool(POOL_SIZE) { r ->

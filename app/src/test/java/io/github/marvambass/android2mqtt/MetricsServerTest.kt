@@ -176,4 +176,42 @@ class MetricsServerTest {
             again.stop()
         }
     }
+    @Test
+    fun `the port can be bound again straight after serving scrapes`() {
+        // Saving the settings restarts this server on an UNCHANGED port, and
+        // the scrapes just before it leave finished connections in TIME_WAIT on
+        // that same address - the sequence the test above never exercises,
+        // because it rebinds an address nothing ever used.
+        //
+        // Be honest about what this proves: it was checked against a build
+        // without SO_REUSEADDR and still passed, because the JVM on a BSD-
+        // derived host permits the rebind anyway. So on this platform it pins
+        // the behaviour rather than guarding the flag, and the flag is kept
+        // because Java states the initial value of SO_REUSEADDR is undefined -
+        // not because a failure was reproduced here. The case was exercised on
+        // a device instead.
+        val s = server()
+        s.start()
+        val port = s.boundPort
+        repeat(3) {
+            assertTrue(
+                "the first server must serve before the port is reused",
+                get(port, "/metrics").startsWith("HTTP/1.1 200"),
+            )
+        }
+        s.stop()
+
+        val again = MetricsServer(port, "", "", { "# ok\n" })
+        try {
+            again.start()
+            assertEquals("must rebind the very same port", port, again.boundPort)
+            assertTrue(
+                "and the restarted server must actually answer",
+                get(port, "/metrics").startsWith("HTTP/1.1 200"),
+            )
+        } finally {
+            again.stop()
+        }
+    }
+
 }

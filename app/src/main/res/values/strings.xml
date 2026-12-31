@@ -21,6 +21,8 @@
     <string name="device_name_hint">Used for the topic, the metric labels and the Home Assistant device.</string>
     <string name="base_topic">Base topic</string>
     <string name="interval">Publish interval in seconds</string>
+    <string name="http_username">Username for the endpoint</string>
+    <string name="http_password">Password for the endpoint</string>
     <string name="http_port">Port (1024–65535, default 9100)</string>
     <string name="use_auth">Require username and password</string>
     <string name="username">Username</string>

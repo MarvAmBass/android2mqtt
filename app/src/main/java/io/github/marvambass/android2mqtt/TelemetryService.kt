@@ -45,6 +45,7 @@ class TelemetryService : Service() {
     private var scheduler: ScheduledExecutorService? = null
     private var task: ScheduledFuture<*>? = null
     private var applied: Settings.Config? = null
+    private var receiverRegistered = false
 
     /** Battery and screen changes are published at once, not at the next tick. */
     private val eventReceiver = object : BroadcastReceiver() {
@@ -73,18 +74,44 @@ class TelemetryService : Service() {
         }
         startForeground(NOTIF_ID, buildNotification(getString(R.string.notif_connecting)))
 
-        registerReceiver(
-            eventReceiver,
-            IntentFilter().apply {
-                addAction(Intent.ACTION_BATTERY_CHANGED)
-                addAction(Intent.ACTION_SCREEN_ON)
-                addAction(Intent.ACTION_SCREEN_OFF)
-                addAction(Intent.ACTION_POWER_CONNECTED)
-                addAction(Intent.ACTION_POWER_DISCONNECTED)
-            },
-        )
+        // Saving the settings starts the service again, so everything below is
+        // reached more than once per process. Measured on a device, repeated
+        // saves produce neither a second filter set nor an extra thread, so
+        // this is not repairing an observed fault - it is making the
+        // requirement explicit, because nothing in the old shape said that
+        // calling it twice had to be safe, and the next change here would have
+        // had to rediscover that by hand.
+        if (!receiverRegistered) {
+            registerReceiver(
+                eventReceiver,
+                IntentFilter().apply {
+                    addAction(Intent.ACTION_BATTERY_CHANGED)
+                    addAction(Intent.ACTION_SCREEN_ON)
+                    addAction(Intent.ACTION_SCREEN_OFF)
+                    addAction(Intent.ACTION_POWER_CONNECTED)
+                    addAction(Intent.ACTION_POWER_DISCONNECTED)
+                },
+            )
+            receiverRegistered = true
+        }
 
+        task?.cancel(false)
+        scheduler?.shutdownNow()
         scheduler = Executors.newSingleThreadScheduledExecutor()
+
+        // Forget what is already applied, so the tick that follows treats every
+        // setting as new.
+        //
+        // Saving already restarted the HTTP server before this line existed:
+        // the tick that a restart schedules runs with no initial delay and
+        // syncHttp compares against the previous config. What this adds is that
+        // the restart no longer depends on that comparison being right. It is
+        // the one place where the user has explicitly said "apply this", and
+        // paying for one redundant reconnect there is cheaper than a setting
+        // that quietly fails to take hold because some field was left out of
+        // the comparison.
+        applied = null
+
         reschedule(config.intervalSeconds)
         Settings.setRunning(this, true)
         return START_STICKY
@@ -253,6 +280,7 @@ class TelemetryService : Service() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(eventReceiver) }
+        receiverRegistered = false
         task?.cancel(true)
         scheduler?.shutdownNow()
         scheduler = null

@@ -1,0 +1,10 @@
+Jedes Eingabefeld hat jetzt eine Beschriftung darueber. Ein Platzhalter
+verschwindet, sobald etwas im Feld steht - war die Broker-Adresse einmal
+eingetragen, sagte nichts mehr, worum es sich handelt, und die beiden Paare aus
+Benutzername und Passwort sahen gleich aus. Die des Endpunkts sind jetzt
+benannt.
+
+Speichern startet den Sammler ausdruecklich neu, statt darauf zu bauen, dass der
+naechste Zyklus die Aenderung bemerkt. Der HTTP-Server wird mit SO_REUSEADDR
+gebunden, damit ein Neustart auf unveraendertem Port nicht an Verbindungen
+scheitert, die noch in TIME_WAIT liegen.

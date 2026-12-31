@@ -19,6 +19,8 @@
     <string name="device_name_hint">Wird für das Topic, die Kennzeichen der Messwerte und das Gerät in Home Assistant verwendet.</string>
     <string name="base_topic">Basis-Topic</string>
     <string name="interval">Sendeintervall in Sekunden</string>
+    <string name="http_username">Benutzername für den Endpunkt</string>
+    <string name="http_password">Passwort für den Endpunkt</string>
     <string name="http_port">Port (1024–65535, Vorgabe 9100)</string>
     <string name="use_auth">Benutzername und Passwort verlangen</string>
     <string name="username">Benutzername</string>
