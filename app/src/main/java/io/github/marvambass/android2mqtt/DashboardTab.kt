@@ -116,13 +116,19 @@ class DashboardTab(private val activity: MainActivity, root: View) {
             }
         }
 
+        // Each of the three buttons STAYS, and goes flat once there is nothing
+        // left to ask for. Hiding it was ambiguous in the one direction that
+        // matters: an absent button looks the same whether the permission is
+        // already granted or the app cannot ask for it at all, so the screen
+        // was silent exactly where it was supposed to reassure. A greyed-out
+        // "Granted" says which of the two it is without a word of explanation.
         val dozeOk = activity.isIgnoringBatteryOptimizations()
         dozeState.setText(if (dozeOk) R.string.doze_ok else R.string.doze_warning)
-        fixDoze.visibility = if (dozeOk) View.GONE else View.VISIBLE
+        settle(fixDoze, dozeOk, R.string.doze_fix, R.string.doze_done)
 
         val notifyOk = activity.hasNotificationPermission()
         notifyState.setText(if (notifyOk) R.string.notify_ok else R.string.notify_missing)
-        fixNotify.visibility = if (notifyOk) View.GONE else View.VISIBLE
+        settle(fixNotify, notifyOk, R.string.grant, R.string.grant_done)
 
         // Always shown, even when nothing currently needs it. This app knows
         // exactly which permissions it can ask for, so stating where each one
@@ -137,10 +143,23 @@ class DashboardTab(private val activity: MainActivity, root: View) {
                 else -> R.string.location_unused
             },
         )
-        fixLocation.visibility = if (locationOk) View.GONE else View.VISIBLE
+        settle(fixLocation, locationOk, R.string.grant, R.string.grant_done)
 
         suppressAutostartCallback = true
         autostart.isChecked = cfg.autostart
         suppressAutostartCallback = false
     }
+    /**
+     * Leave the button in place and take the action away instead.
+     *
+     * Disabled rather than hidden, so the row reads the same whether a
+     * permission is outstanding or settled: the label says which, and the state
+     * of the button says whether anything can still be done about it.
+     */
+    private fun settle(button: Button, done: Boolean, todoLabel: Int, doneLabel: Int) {
+        button.visibility = View.VISIBLE
+        button.isEnabled = !done
+        button.setText(if (done) doneLabel else todoLabel)
+    }
+
 }

@@ -53,6 +53,8 @@
     <!-- Prüfungen -->
     <string name="doze_ok">Vom Energiesparmodus ausgenommen.</string>
     <string name="doze_warning">Der Energiesparmodus kann die Erfassung anhalten — dann bleiben die Werte stehen.</string>
+    <string name="doze_done">Ausgenommen</string>
+    <string name="grant_done">Erteilt</string>
     <string name="doze_fix">Ausnehmen</string>
     <string name="doze_pick_manually">Bitte android2mqtt in der Liste auf „nicht optimiert“ stellen.</string>
     <string name="doze_unavailable">Dieses System bietet keine Ausnahme vom Energiesparmodus an. Bitte in den Akku-Einstellungen suchen.</string>

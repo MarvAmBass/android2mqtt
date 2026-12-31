@@ -1,0 +1,6 @@
+The three permission buttons on the dashboard now stay put and go flat once
+there is nothing left to ask for, reading "Granted" or "Exempted" instead of
+disappearing. A button that vanishes is ambiguous in the one direction that
+matters: it looks the same whether the permission is already held or the system
+offers no way to ask for it, so the screen fell silent exactly where it was
+meant to reassure.

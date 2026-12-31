@@ -1,0 +1,7 @@
+Die drei Berechtigungsknoepfe auf der Uebersicht bleiben jetzt stehen und werden
+abgeblendet, sobald nichts mehr zu erfragen ist - sie lesen dann "Erteilt" oder
+"Ausgenommen", statt zu verschwinden. Ein verschwindender Knopf ist genau in der
+Richtung mehrdeutig, auf die es ankommt: Er sieht gleich aus, ob die
+Berechtigung schon vorliegt oder ob das System gar keine Moeglichkeit bietet, sie
+zu erfragen. Der Bildschirm schwieg also ausgerechnet dort, wo er beruhigen
+sollte.

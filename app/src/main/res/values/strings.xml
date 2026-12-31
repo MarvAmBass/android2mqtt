@@ -55,6 +55,8 @@
     <!-- Checks -->
     <string name="doze_ok">Exempt from battery optimisation.</string>
     <string name="doze_warning">Battery optimisation may suspend the collector — values then stop updating.</string>
+    <string name="doze_done">Exempted</string>
+    <string name="grant_done">Granted</string>
     <string name="doze_fix">Exempt</string>
     <string name="doze_pick_manually">Please set android2mqtt to \"not optimised\" in the list.</string>
     <string name="doze_unavailable">This system offers no battery optimisation exemption. Look under the battery settings.</string>
